@@ -32,6 +32,9 @@ const arr = [
 ];
 
 const table = document.querySelector("#table");
+if (!table) {
+  throw new Error("Элемент #table не найден в DOM");
+}
 
 arr.forEach((el) => {
   const tr = document.createElement("tr");
@@ -47,55 +50,41 @@ arr.forEach((el) => {
 });
 
 const allTr = Array.from(table.querySelectorAll("tr"));
-
+const delay = 2000;
 let currentSort = 0;
 
-setInterval(() => {
-  currentSort++;
+const sortConfigs = [
+  { field: "id", order: "asc" },
+  { field: "id", order: "desc" },
+  { field: "title", order: "asc" },
+  { field: "title", order: "desc" },
+  { field: "year", order: "asc" },
+  { field: "year", order: "desc" },
+  { field: "imdb", order: "asc" },
+  { field: "imdb", order: "desc" },
+];
 
-  switch (currentSort) {
-    case 1:
-      allTr.sort((a, b) => Number(a.dataset.id) - Number(b.dataset.id));
-      allTr.forEach((tr) => table.append(tr));
-      break;
+const intervalId = setInterval(() => {
+  const config = sortConfigs[currentSort];
 
-    case 2:
-      allTr.sort((a, b) => Number(b.dataset.id) - Number(a.dataset.id));
-      allTr.forEach((tr) => table.append(tr));
-      break;
+  allTr.sort((a, b) => {
+    const field = config.field;
 
-    case 3:
-      allTr.sort((a, b) => a.dataset.title.localeCompare(b.dataset.title));
-      allTr.forEach((tr) => table.append(tr));
-      break;
+    if (field === "title") {
+      return config.order === "asc"
+        ? a.dataset.title.localeCompare(b.dataset.title)
+        : b.dataset.title.localeCompare(a.dataset.title);
+    }
 
-    case 4:
-      allTr.sort((a, b) => b.dataset.title.localeCompare(a.dataset.title));
-      allTr.forEach((tr) => table.append(tr));
-      break;
+    return config.order === "asc"
+      ? Number(a.dataset[field]) - Number(b.dataset[field])
+      : Number(b.dataset[field]) - Number(a.dataset[field]);
+  });
 
-    case 5:
-      allTr.sort((a, b) => Number(a.dataset.year) - Number(b.dataset.year));
-      allTr.forEach((tr) => table.append(tr));
-      break;
+  allTr.forEach((tr) => table.append(tr));
 
-    case 6:
-      allTr.sort((a, b) => Number(b.dataset.year) - Number(a.dataset.year));
-      allTr.forEach((tr) => table.append(tr));
-      break;
+  currentSort = (currentSort + 1) % sortConfigs.length;
+}, delay);
 
-    case 7:
-      allTr.sort((a, b) => Number(a.dataset.imdb) - Number(b.dataset.imdb));
-      allTr.forEach((tr) => table.append(tr));
-      break;
-
-    case 8:
-      allTr.sort((a, b) => Number(b.dataset.imdb) - Number(a.dataset.imdb));
-      allTr.forEach((tr) => table.append(tr));
-      break;
-  }
-
-  if (currentSort === 8) {
-    currentSort = 0;
-  }
-}, 2000);
+// при необходимости остановки:
+// clearInterval(intervalId);
